@@ -1,0 +1,39 @@
+uid: michdo93:performance_antwortzeit
+label: "Performance: Antwortzeit einer Adresse"
+description: Ruft regelmäßig eine HTTP-Adresse ab und schreibt die Dauer in Millisekunden in ein Item.
+tags: [Performance]
+configDescriptions:
+  - name: adresse
+    label: Adresse
+    description: z. B. http://hue-bridge/api/0/config
+    type: TEXT
+    required: true
+  - name: ergebnis
+    label: Ergebnis
+    description: Number-Item für die Dauer in ms
+    type: TEXT
+    context: item
+    required: true
+  - name: takt
+    label: Takt
+    description: Cron-Ausdruck, voreingestellt ist einmal pro Minute
+    type: TEXT
+    context: cronexpression
+    defaultValue: "30 * * * * ?"
+    required: true
+triggers:
+  - id: "1"
+    type: timer.GenericCronTrigger
+    configuration:
+      cronExpression: "{{takt}}"
+actions:
+  - id: "2"
+    type: script.ScriptAction
+    configuration:
+      type: application/javascript
+      script: |
+        const System = Java.type('java.lang.System');
+        const start = System.nanoTime();
+        const antwort = actions.HTTP.sendHttpGetRequest('{{adresse}}', 5000);
+        const ms = (System.nanoTime() - start) / 1e6;
+        items.getItem('{{ergebnis}}').postUpdate(antwort === null ? 'UNDEF' : ms.toFixed(1));

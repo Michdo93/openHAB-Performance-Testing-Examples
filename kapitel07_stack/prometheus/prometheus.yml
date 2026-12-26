@@ -1,0 +1,17 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - alarme.yml
+
+scrape_configs:
+  - job_name: openhab
+    metrics_path: /rest/metrics/prometheus
+    static_configs:
+      - targets: ["openhab:8080"]
+
+  - job_name: ohperf
+    scrape_interval: 60s
+    static_configs:
+      - targets: ["ohperf:9109"]

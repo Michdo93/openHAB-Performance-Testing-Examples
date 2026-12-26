@@ -1,0 +1,2 @@
+openhab-performance-monitor>=1.0.0
+paho-mqtt>=2.0

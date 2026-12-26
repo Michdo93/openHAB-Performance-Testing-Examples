@@ -1,0 +1,20 @@
+sitemap performance label="Performance" {
+    Frame label="Zustand" {
+        Text   item=OH_Perf_Meldung
+        Text   item=OH_Perf_Alarm valuecolor=[ON="red", OFF="green"]
+        Switch item=OH_Perf_Monitoring
+    }
+    Frame label="Antwortzeiten" {
+        Text item=OH_Perf_REST_Total
+             valuecolor=[>500="red", >300="orange", >=0="green"]
+        Text item=OH_Perf_Rule_Wait
+        Text item=OH_Perf_Ping_RTT
+    }
+    Frame label="Kontext" {
+        Text item=OH_Perf_CPU
+        Text item=OH_Perf_RAM_Free
+        Text item=OH_Perf_Heap
+        Text item=OH_Perf_GC
+        Text item=OH_Perf_Threads
+    }
+}

@@ -1,0 +1,5 @@
+// Kapitel 13: zwei Fassungen derselben Regel, einmal blockierend, einmal mit Timer
+String Perf_Block_In   "Blockierend ein [%s]"  (gPerf)
+String Perf_Block_Out  "Blockierend aus [%s]"  (gPerf)
+String Perf_Timer_In   "Mit Timer ein [%s]"    (gPerf)
+String Perf_Timer_Out  "Mit Timer aus [%s]"    (gPerf)

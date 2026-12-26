@@ -1,0 +1,50 @@
+uid: michdo93:performance_stoppuhr
+label: "Performance: Stoppuhr zwischen zwei Items"
+description: >-
+  Misst, wie lange nach dem Befehl an ein Item ein anderes seinen Zustand ändert,
+  z. B. vom Taster bis zur Rückmeldung der Lampe.
+tags: [Performance]
+configDescriptions:
+  - name: start
+    label: Start
+    description: Ein Befehl an dieses Item startet die Uhr
+    type: TEXT
+    context: item
+    required: true
+  - name: ziel
+    label: Ziel
+    description: Die nächste Änderung dieses Items stoppt die Uhr
+    type: TEXT
+    context: item
+    required: true
+  - name: ergebnis
+    label: Ergebnis
+    description: Number-Item für die Dauer in ms
+    type: TEXT
+    context: item
+    required: true
+triggers:
+  - id: start
+    type: core.ItemCommandTrigger
+    configuration:
+      itemName: "{{start}}"
+  - id: ziel
+    type: core.ItemStateChangeTrigger
+    configuration:
+      itemName: "{{ziel}}"
+actions:
+  - id: "3"
+    type: script.ScriptAction
+    configuration:
+      type: application/javascript
+      script: |
+        const jetzt = Java.type('java.lang.System').nanoTime();
+        if (event.itemName === '{{start}}' && event.receivedCommand !== undefined) {
+          cache.private.put('start', jetzt);
+        } else {
+          const start = cache.private.remove('start');
+          if (start !== null && start !== undefined) {
+            const ms = (jetzt - start) / 1e6;
+            items.getItem('{{ergebnis}}').postUpdate(ms.toFixed(1));
+          }
+        }

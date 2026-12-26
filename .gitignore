@@ -1,0 +1,7 @@
+.env
+umgebung.sh
+.venv/
+ohperf-env/
+__pycache__/
+messungen/
+*.token

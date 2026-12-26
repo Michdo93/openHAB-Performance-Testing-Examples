@@ -1,0 +1,11 @@
+# Boden des Heaps, Stunde für Stunde (Zeitraum in Grafana: 7 Tage)
+min_over_time(sum(jvm_memory_used_bytes{area="heap"})[1h:1m])
+
+# Wie viele Threads kommen pro Tag dazu?
+deriv(jvm_threads_live_threads[1d]) * 86400
+
+# Median der REST-Antwortzeit je Tag
+quantile_over_time(0.5, ohperf_rest_total_ms[1d])
+
+# Ist die Platte in den nächsten 30 Tagen voll? (braucht den node exporter)
+predict_linear(node_filesystem_avail_bytes{mountpoint="/"}[7d], 30 * 86400) < 0

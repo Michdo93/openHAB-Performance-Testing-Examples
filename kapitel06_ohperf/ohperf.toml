@@ -1,0 +1,21 @@
+[openhab]
+url = "http://openhab:8080"           # das Token steht in OPENHAB_TOKEN
+
+[guard]                               # Notbremse
+max_errors = 0.5
+max_cpu = 95
+max_cpu_seconds = 10
+
+[context.items]                       # Kontext aus eigenen Items
+ram_available = "OH_Perf_RAM_Free"
+
+[limits]                              # überschritten: Rückgabewert 1
+p95 = 200
+error_rate = 0.01
+system_cpu = 80
+
+[profiles.feierabend]                 # ohperf run feierabend
+type = "spike"
+target = "rest:/rest/items"
+rate = 5
+spike = 80

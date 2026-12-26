@@ -1,0 +1,53 @@
+groups:
+  - name: openhab
+    rules:
+      - alert: OpenHABNichtErreichbar
+        expr: up{job="openhab"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "openHAB antwortet Prometheus nicht"
+
+      - alert: OpenHABLangsamUnterLast
+        # Erst die Kombination sagt etwas aus: langsam UND ausgelastet
+        expr: |
+          max(ohperf_rest_total_ms) > 500
+          and on() max(system_cpu_usage) > 0.9
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "REST-Antworten über 500 ms bei CPU über 90 %"
+
+      - alert: OpenHABLangsamOhneLast
+        expr: |
+          max(ohperf_rest_total_ms) > 500
+          and on() max(system_cpu_usage) < 0.5
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "REST-Antworten über 500 ms, obwohl die CPU Luft hat"
+
+      - alert: OpenHABHeapBodenSteigt
+        # Der Boden des Sägezahns wächst: Hinweis auf ein Speicherleck
+        expr: |
+          min_over_time(sum(jvm_memory_used_bytes{area="heap"})[1h:1m])
+          > 1.5 * min_over_time(
+            sum(jvm_memory_used_bytes{area="heap"})[1h:1m] offset 1d)
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: "Der Java-Heap ist nach der Aufräumung 50 % größer als gestern"
+
+      - alert: OpenHABRegelWartet
+        expr: max(ohperf_rule_trigger_to_start_ms) > 100
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Regeln starten mehr als 100 ms nach ihrem Trigger"
+
+      - alert: OpenHABEventFlut
+        expr: sum(rate(event_count_total[5m])) > 100
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Mehr als 100 Events pro Sekunde - läuft eine Regelschleife?"

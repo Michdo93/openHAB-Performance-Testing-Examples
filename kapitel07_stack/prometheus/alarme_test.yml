@@ -1,0 +1,25 @@
+# promtool test rules alarme_test.yml
+rule_files: [alarme.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'ohperf_rest_total_ms{path="/rest/items"}'
+        values: "800x10"
+      - series: "system_cpu_usage"
+        values: "0.2x10"
+      - series: 'up{job="openhab"}'
+        values: "1x10"
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: OpenHABLangsamOhneLast
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: "REST-Antworten über 500 ms, obwohl die CPU Luft hat"
+      - eval_time: 8m
+        alertname: OpenHABLangsamUnterLast
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: OpenHABNichtErreichbar
+        exp_alerts: []

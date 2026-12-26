@@ -1,0 +1,32 @@
+// Kapitel 10: Messwerte, die ohperf und die Regeln hier ablegen
+Group gPerformance "Performance"
+
+// Rechner (Systeminfo-Binding)
+Number:Dimensionless OH_Perf_CPU       "CPU [%.0f %%]" <line> (gPerformance)
+    { channel="systeminfo:computer:lokal:cpu#load", unit="%" }
+Number               OH_Perf_Load1     "Load 1 min [%.2f]" <line> (gPerformance)
+    { channel="systeminfo:computer:lokal:cpu#load1" }
+Number:DataAmount    OH_Perf_RAM_Free  "RAM frei [%.0f MiB]" <line> (gPerformance)
+    { channel="systeminfo:computer:lokal:memory#available", unit="MiB" }
+Number:DataAmount    OH_Perf_Swap_Used "Swap belegt [%.0f MiB]" <line> (gPerformance)
+    { channel="systeminfo:computer:lokal:swap#used", unit="MiB" }
+
+// Antwortzeiten (ohperf monitor), in Millisekunden
+Number OH_Perf_REST_Total  "REST gesamt [%.1f ms]"       <time> (gPerformance)
+Number OH_Perf_REST_TTFB   "REST erstes Byte [%.1f ms]"  <time> (gPerformance)
+Number OH_Perf_Ping_RTT    "Ping [%.2f ms]"              <time> (gPerformance)
+Number OH_Perf_Ping_Jitter "Jitter [%.2f ms]"            <time> (gPerformance)
+Number OH_Perf_Ping_Loss   "Paketverlust [%.2f]"         <time> (gPerformance)
+Number OH_Perf_Rule_Wait   "Regelstart nach [%.1f ms]"   <time> (gPerformance)
+Number OH_Perf_Rule_Run    "Regellaufzeit [%.1f ms]"     <time> (gPerformance)
+
+// JVM (Regel perf_jvm.js)
+Number OH_Perf_Heap        "Heap [%.0f MB]"              <line> (gPerformance)
+Number OH_Perf_Threads     "Threads [%d]"                <line> (gPerformance)
+Number OH_Perf_GC          "GC-Zeit [%.2f %%]"           <line> (gPerformance)
+Number OH_Perf_Offline     "Things offline [%d]"         <error> (gPerformance)
+
+// Zustand
+Switch OH_Perf_Monitoring  "Überwachung aktiv"           <switch>  (gPerformance)
+Switch OH_Perf_Alarm       "Performance-Alarm [%s]"      <alarm>   (gPerformance)
+String OH_Perf_Meldung     "Meldung [%s]"                <text>    (gPerformance)

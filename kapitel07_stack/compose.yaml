@@ -1,0 +1,45 @@
+# Kapitel 7: Prometheus, Grafana und ohperf auf dem Monitoring-Rechner
+services:
+  prometheus:
+    image: prom/prometheus:${PROMETHEUS_VERSION}
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=90d
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"        # nur vom Rechner selbst erreichbar
+    extra_hosts:
+      - "openhab:${OPENHAB_IP}"
+
+  grafana:
+    image: grafana/grafana-oss:${GRAFANA_VERSION}
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORT}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+  ohperf:
+    build: ./ohperf
+    restart: unless-stopped
+    environment:
+      OPENHAB_URL: http://openhab:8080
+      OPENHAB_TOKEN: ${OPENHAB_TOKEN}
+    volumes:
+      - ./ohperf/ohperf.toml:/app/ohperf.toml:ro
+    extra_hosts:
+      - "openhab:${OPENHAB_IP}"
+
+volumes:
+  prometheus:
+  grafana:

@@ -1,0 +1,16 @@
+# Dauerüberwachung mit ohperf; Adresse und Token kommen aus der Umgebung
+[monitor]
+interval = 60
+port = 9109
+rest = ["/rest/", "/rest/items?fields=name,state"]
+ping = ["openhab"]
+rules = ["js"]
+
+[monitor.items]
+"rest_total_ms{/rest/items?fields=name,state}" = "OH_Perf_REST_Total"
+"rest_ttfb_ms{/rest/items?fields=name,state}" = "OH_Perf_REST_TTFB"
+"ping_rtt_ms" = "OH_Perf_Ping_RTT"
+"ping_jitter_ms" = "OH_Perf_Ping_Jitter"
+"ping_loss_ratio" = "OH_Perf_Ping_Loss"
+"rule_trigger_to_start_ms" = "OH_Perf_Rule_Wait"
+"rule_execution_ms" = "OH_Perf_Rule_Run"

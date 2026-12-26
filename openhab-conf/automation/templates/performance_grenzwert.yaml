@@ -1,0 +1,53 @@
+uid: michdo93:performance_grenzwert
+label: "Performance: Grenzwert mit Kontext"
+description: Meldet erst, wenn ein Messwert mehrmals nacheinander zu hoch ist, und nennt den Wert eines zweiten Items als Kontext.
+tags: [Performance]
+configDescriptions:
+  - name: messwert
+    label: Messwert
+    description: Item mit der überwachten Zahl, z. B. eine Antwortzeit
+    type: TEXT
+    context: item
+    required: true
+  - name: grenze
+    label: Grenze
+    type: DECIMAL
+    required: true
+  - name: anzahl
+    label: Wie oft nacheinander
+    description: So viele Werte in Folge müssen über der Grenze liegen
+    type: INTEGER
+    defaultValue: 3
+    required: true
+  - name: kontext
+    label: Kontext
+    description: Item, dessen Wert in der Meldung steht, z. B. die CPU-Last
+    type: TEXT
+    context: item
+    required: true
+  - name: meldung
+    label: Meldung
+    description: String-Item für den Text der Meldung
+    type: TEXT
+    context: item
+    required: true
+triggers:
+  - id: "1"
+    type: core.ItemStateUpdateTrigger
+    configuration:
+      itemName: "{{messwert}}"
+actions:
+  - id: "2"
+    type: script.ScriptAction
+    configuration:
+      type: application/javascript
+      script: |
+        const wert = items.getItem('{{messwert}}').numericState;
+        let zuHoch = cache.private.get('zuHoch', () => 0);
+        zuHoch = wert > Number('{{grenze}}') ? zuHoch + 1 : 0;
+        cache.private.put('zuHoch', zuHoch);
+        if (zuHoch === Number('{{anzahl}}')) {
+          const kontext = items.getItem('{{kontext}}');
+          items.getItem('{{meldung}}').postUpdate(
+            `{{messwert}} = ${wert} (Grenze {{grenze}}), dabei {{kontext}} = ${kontext.state}`);
+        }

@@ -1,0 +1,18 @@
+rule "Perf Warten blockierend"
+when
+    Item Perf_Block_In received command
+then
+    val wert = receivedCommand.toString
+    Thread::sleep(100)
+    Perf_Block_Out.postUpdate(wert)
+end
+
+rule "Perf Warten mit Timer"
+when
+    Item Perf_Timer_In received command
+then
+    val wert = receivedCommand.toString
+    createTimer(now.plusNanos(100000000), [ |
+        Perf_Timer_Out.postUpdate(wert)
+    ])
+end

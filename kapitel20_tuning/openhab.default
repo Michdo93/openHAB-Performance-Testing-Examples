@@ -1,0 +1,2 @@
+# Auszug aus /etc/default/openhab - danach: sudo systemctl restart openhab
+EXTRA_JAVA_OPTS="-Xms512m -Xmx1024m"

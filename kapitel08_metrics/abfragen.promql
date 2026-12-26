@@ -1,0 +1,14 @@
+# CPU des Rechners in Prozent
+max(system_cpu_usage) * 100
+
+# Belegter Heap in Megabyte
+sum(jvm_memory_used_bytes{area="heap"}) / 1e6
+
+# Anteil der Zeit, den die Garbage Collection kostet, in Prozent
+sum(rate(jvm_gc_pause_seconds_sum[5m])) * 100
+
+# Die fünf Themen mit den meisten Events pro Sekunde
+topk(5, sum by (topic) (rate(event_count_total[5m])))
+
+# Läufe je Rule und Minute
+topk(5, sum by (rulename) (rate(openhab_rule_runs_total[5m]))) * 60

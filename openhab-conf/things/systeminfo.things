@@ -1,0 +1,3 @@
+Thing systeminfo:computer:lokal "Dieser Rechner" [
+    interval_high=5, interval_medium=60
+]

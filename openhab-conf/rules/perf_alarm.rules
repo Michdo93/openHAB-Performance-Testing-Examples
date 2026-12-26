@@ -1,0 +1,25 @@
+// Kapitel 10: Alarm erst, wenn die Antwortzeit UND der Kontext auffällig sind
+var int zuLangsam = 0
+
+rule "Performance Alarm"
+when
+    Item OH_Perf_REST_Total received update
+then
+    if (!(OH_Perf_REST_Total.state instanceof Number)) return;
+    val ms = (OH_Perf_REST_Total.state as Number).floatValue
+
+    if (ms > 500) zuLangsam = zuLangsam + 1 else zuLangsam = 0
+
+    if (zuLangsam >= 3) {
+        var ursache = "CPU hat Luft: Netz, Gerät oder Regel prüfen"
+        if (OH_Perf_CPU.state instanceof Number
+                && (OH_Perf_CPU.state as Number).floatValue > 90) {
+            ursache = "CPU ausgelastet"
+        }
+        OH_Perf_Meldung.postUpdate("REST " + Math::round(ms) + " ms. " + ursache)
+        if (OH_Perf_Alarm.state != ON) OH_Perf_Alarm.sendCommand(ON)
+    } else if (ms < 300 && OH_Perf_Alarm.state != OFF) {
+        OH_Perf_Alarm.sendCommand(OFF)
+        OH_Perf_Meldung.postUpdate("Antwortzeiten wieder normal")
+    }
+end
